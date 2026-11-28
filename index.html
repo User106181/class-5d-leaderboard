@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Таблица 5-ого Д класса от Алекс Рум — Рейтинг и Админ-панель</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Иконки Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #060913;
+            color: #f1f5f9;
+        }
+        /* Плавные переходы и анимации */
+        .row-transition {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .score-pop {
+            animation: pop 0.35s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.25); color: #818cf8; }
+            100% { transform: scale(1); }
+        }
+        .fade-in {
+            animation: fadeIn 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Неоновое фоновое свечение */
+        .ambient-glow {
+            background:
+                radial-gradient(circle at 18% 15%, rgba(99, 102, 241, 0.16) 0%, transparent 42%),
+                radial-gradient(circle at 82% 80%, rgba(139, 92, 246, 0.14) 0%, transparent 45%),
+                #060913;
+        }
+        /* Тёмный скроллбар */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b1120;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+        select option {
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased ambient-glow selection:bg-indigo-500/30 selection:text-indigo-200">
+
+    <!-- Контейнер всплывающих уведомлений -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ===================================================================== -->
+    <!-- ЭКРАНЫ ДО АВТОРИЗАЦИИ: ПРИВЕТСТВИЕ, ВХОД, РЕГИСТРАЦИЯ               -->
+    <!-- ===================================================================== -->
+    <div id="authContainer" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+
+        <!-- 1. Экран приветствия -->
+        <div id="welcomeScreen" class="max-w-xl w-full text-center space-y-8 fade-in py-6">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-400/25 text-indigo-300 text-xs sm:text-sm font-semibold shadow-sm backdrop-blur-sm">
+                <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+                <span>5-й «Д» класс • Алекс Рум</span>
+            </div>
+
+            <div class="space-y-4">
+                <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-indigo-500 via-violet-600 to-purple-700 flex items-center justify-center text-white shadow-2xl shadow-indigo-500/30 mx-auto ring-1 ring-white/15">
+                    <i data-lucide="trophy" class="w-10 h-10 text-amber-300"></i>
+                </div>
+
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-[1.15]">
+                    Добро пожаловать в таблицу <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-violet-300 to-amber-300">5-ого Д класса</span> от Алекс Рум
+                </h1>
+
+                <p class="text-sm sm:text-base text-slate-400 max-w-md mx-auto leading-relaxed">
+                    Следи за своими баллами, поднимайся на подиум лидеров класса и зарабатывай награды за успехи в учёбе и активности.
+                </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 max-w-md mx-auto pt-2">
+                <button type="button" onclick="showAuthView('login')"
+                    class="flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98] text-white font-bold text-base shadow-lg shadow-indigo-600/30 border border-indigo-400/30 transition flex items-center justify-center gap-2.5">
+                    <i data-lucide="log-in" class="w-5 h-5"></i>
+                    <span>Войти</span>
+                </button>
+
+                <button type="button" onclick="showAuthView('register')"
+                    class="flex-1 py-3.5 px-6 rounded-2xl bg-slate-900/90 hover:bg-slate-800 active:scale-[0.98] text-slate-100 font-bold text-base border border-slate-700/80 hover:border-indigo-500/50 shadow-lg transition flex items-center justify-center gap-2.5">
+                    <i data-lucide="user-plus" class="w-5 h-5 text-indigo-400"></i>
+                    <span>Зарегистрироваться</span>
+                </button>
+            </div>
+
+            <div class="pt-4 flex items-center justify-center gap-6 text-xs text-slate-500">
+                <span class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Онлайн-рейтинг класса
+                </span>
+                <span>•</span>
+                <span>Вход для учеников и администратора</span>
+            </div>
+        </div>
+
+        <!-- 2. Экран входа -->
+        <div id="loginScreen" class="hidden max-w-md w-full space-y-5 fade-in">
+            <button type="button" onclick="showAuthView('welcome')"
+                class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition group">
+                <span class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 group-hover:border-slate-700 flex items-center justify-center">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                </span>
+                <span>Назад на главную</span>
+            </button>
+
+            <div class="bg-slate-900/85 backdrop-blur-xl rounded-3xl border border-slate-800 shadow-2xl shadow-black/50 p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-11 h-11 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+                        <i data-lucide="log-in" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-extrabold text-white">Вход в таблицу</h2>
+                        <p class="text-xs text-slate-400">5-й «Д» класс от Алекс Рум</p>
+                    </div>
+                </div>
+
+                <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                    <div>
+                        <label for="loginUsername" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Логин</label>
+                        <div class="relative">
+                            <i data-lucide="user" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="loginUsername" required autocomplete="username" placeholder="Введите ваш логин"
+                                class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-800 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="loginPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Пароль</label>
+                            <button type="button" onclick="openForgotPasswordModal()"
+                                class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 underline decoration-indigo-500/40 underline-offset-4 transition">
+                                Забыл пароль?
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Введите пароль"
+                                class="w-full pl-10 pr-10 py-3 rounded-xl bg-slate-950/90 border border-slate-800 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                            <button type="button" onclick="togglePasswordField('loginPassword', 'loginEyeIcon')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-1">
+                                <i id="loginEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="loginErrorBox" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 font-medium flex items-center gap-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-rose-400"></i>
+                        <span id="loginErrorText">Неверный логин или пароль</span>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                        <span>Войти в аккаунт</span>
+                    </button>
+                </form>
+
+                <div class="mt-5 pt-4 border-t border-slate-800/80 text-center text-xs text-slate-400">
+                    Ещё нет аккаунта?
+                    <button type="button" onclick="showAuthView('register')" class="font-semibold text-indigo-400 hover:text-indigo-300 ml-1">
+                        Зарегистрироваться
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Экран регистрации -->
+        <div id="registerScreen" class="hidden max-w-md w-full space-y-5 fade-in">
+            <button type="button" onclick="showAuthView('welcome')"
+                class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition group">
+                <span class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 group-hover:border-slate-700 flex items-center justify-center">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                </span>
+                <span>Назад на главную</span>
+            </button>
+
+            <div class="bg-slate-900/85 backdrop-blur-xl rounded-3xl border border-slate-800 shadow-2xl shadow-black/50 p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-11 h-11 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-400">
+                        <i data-lucide="user-plus" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-extrabold text-white">Регистрация ученика</h2>
+                        <p class="text-xs text-slate-400">Присоединяйся к таблице 5-ого Д класса</p>
+                    </div>
+                </div>
+
+                <form onsubmit="handleRegisterSubmit(event)" class="space-y-4">
+                    <div>
+                        <label for="regName" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Имя и фамилия *</label>
+                        <input type="text" id="regName" required placeholder="Например: Артём Новиков"
+                            class="w-full px-3.5 py-3 rounded-xl bg-slate-950/90 border border-slate-800 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="regUsername" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Придумайте логин *</label>
+                            <input type="text" id="regUsername" required pattern="[a-zA-Z0-9_.-]+" title="Только латинские буквы, цифры, точка или подчеркивание" placeholder="artem_5d"
+                                class="w-full px-3.5 py-3 rounded-xl bg-slate-950/90 border border-slate-800 text-slate-100 placeholder-slate-500 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        </div>
+
+                        <div>
+                            <label for="regGroup" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Команда / Ряд</label>
+                            <input type="text" id="regGroup" value="5-Д класс" placeholder="5-Д класс"
+                                class="w-full px-3.5 py-3 rounded-xl bg-slate-950/90 border border-slate-800 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="regPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Придумайте пароль *</label>
+                        <div class="relative">
+                            <input type="password" id="regPassword" required minlength="4" placeholder="Минимум 4 символа"
+                                class="w-full pl-3.5 pr-10 py-3 rounded-xl bg-slate-950/90 border border-slate-800 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                            <button type="button" onclick="togglePasswordField('regPassword', 'regEyeIcon')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-1">
+                                <i id="regEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="regErrorBox" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 font-medium flex items-center gap-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-rose-400"></i>
+                        <span id="regErrorText">Этот логин уже занят</span>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>Создать аккаунт и войти</span>
+                    </button>
+                </form>
+
+                <div class="mt-5 pt-4 border-t border-slate-800/80 text-center text-xs text-slate-400">
+                    Уже зарегистрированы?
+                    <button type="button" onclick="showAuthView('login')" class="font-semibold text-indigo-400 hover:text-indigo-300 ml-1">
+                        Войти
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ (РЕЙТИНГ И АДМИН-ПАНЕЛЬ)                          -->
+    <!-- ===================================================================== -->
+    <div id="appShell" class="hidden flex-1 flex flex-col">
+
+        <!-- Шапка сайта -->
+        <header class="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-xl border-b border-slate-800/90">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-4 sm:gap-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 ring-1 ring-white/10">
+                            <i data-lucide="trophy" class="w-5 h-5 text-amber-300"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">Таблица 5-ого Д класса</h1>
+                            <p class="text-[11px] text-indigo-400 font-medium hidden md:block">от Алекс Рум</p>
+                        </div>
+                    </div>
+
+                    <!-- Навигация администратора -->
+                    <nav id="adminNavTabs" class="hidden items-center bg-slate-900 p-1 rounded-xl border border-slate-800">
+                        <button id="tabBtnLeaderboard" onclick="switchTab('leaderboard')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800 text-white shadow-sm flex items-center gap-1.5">
+                            <i data-lucide="bar-chart-2" class="w-4 h-4 text-indigo-400"></i>
+                            <span>Рейтинг</span>
+                        </button>
+                        <button id="tabBtnAdmin" onclick="switchTab('admin')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white flex items-center gap-1.5">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                            <span>Админ-панель</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Профиль и кнопка выхода -->
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <div class="flex items-center gap-2.5 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-xl">
+                        <div id="headerUserAvatar" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold border">
+                            АР
+                        </div>
+                        <div class="text-left">
+                            <div id="headerUserName" class="text-xs sm:text-sm font-bold text-slate-100 leading-none">Имя</div>
+                            <div id="headerUserRoleBadge" class="mt-0.5 inline-flex items-center text-[10px] font-semibold">
+                                Роль
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="logoutUser()" title="Выйти из аккаунта" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-rose-300 bg-slate-900 hover:bg-rose-500/15 border border-slate-800 hover:border-rose-500/40 transition active:scale-95">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Выйти</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+            <!-- ВКЛАДКА 1: РЕЙТИНГ -->
+            <div id="viewLeaderboard" class="space-y-8 fade-in">
+                <!-- Персональный статус текущего пользователя -->
+                <section id="myStatusBanner" class="relative overflow-hidden bg-gradient-to-r from-indigo-950 via-slate-900 to-violet-950 rounded-2xl p-5 sm:p-6 text-white border border-indigo-500/30 shadow-xl shadow-indigo-950/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4 z-10">
+                        <div id="myBannerAvatar" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-lg sm:text-xl font-extrabold text-indigo-200 shrink-0">
+                            ВЫ
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-indigo-500/25 text-indigo-200 border border-indigo-400/20">Ваш профиль</span>
+                                <span id="myBannerGroup" class="text-xs text-slate-400">5-Д класс</span>
+                            </div>
+                            <h2 id="myBannerName" class="text-lg sm:text-xl font-bold text-white mt-1">Имя пользователя</h2>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-6 sm:gap-8 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 border-slate-800 pt-3 sm:pt-0 z-10">
+                        <div>
+                            <div class="text-xs text-slate-400">Место в классе</div>
+                            <div class="text-2xl sm:text-3xl font-extrabold mt-0.5 flex items-baseline gap-1 text-white">
+                                <span id="myBannerRank">#1</span>
+                                <span id="myBannerTotalUsers" class="text-xs font-normal text-slate-400">из 6</span>
+                            </div>
+                        </div>
+                        <div class="h-10 w-px bg-slate-800"></div>
+                        <div class="text-right">
+                            <div class="text-xs text-slate-400">Ваши баллы</div>
+                            <div class="text-2xl sm:text-3xl font-extrabold mt-0.5 text-amber-300">
+                                <span id="myBannerScore">0</span>
+                                <span class="text-xs font-normal text-slate-400">б.</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Подиум Топ-3 -->
+                <section id="podiumSection" class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                            <i data-lucide="crown" class="w-5 h-5 text-amber-400"></i>
+                            Тройка лидеров 5-ого Д класса
+                        </h2>
+                        <div class="flex items-center gap-4 text-xs sm:text-sm text-slate-400">
+                            <span>Учеников: <strong id="totalUsersCount" class="text-slate-100">0</strong></span>
+                            <span>Всего баллов: <strong id="totalPointsCount" class="text-indigo-400">0</strong></span>
+                        </div>
+                    </div>
+
+                    <div id="podiumContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end"></div>
+                </section>
+
+                <!-- Поиск, фильтры и таблица лидеров -->
+                <section class="bg-slate-900/80 backdrop-blur rounded-2xl border border-slate-800 shadow-xl overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-800 flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center bg-slate-900">
+                        <div class="relative flex-1 max-w-md">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="searchInput" oninput="renderApp()" placeholder="Поиск по имени, логину или команде..."
+                                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-800 bg-slate-950 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        </div>
+
+                        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+                            <select id="groupFilter" onchange="renderApp()" class="px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-950 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="ALL">Все команды</option>
+                            </select>
+
+                            <select id="sortOrder" onchange="renderApp()" class="px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-950 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="score_desc">По баллам (убыв.)</option>
+                                <option value="score_asc">По баллам (возр.)</option>
+                                <option value="name_asc">По имени (А–Я)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-800 bg-slate-950/60 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                                    <th class="py-3.5 pl-5 pr-3 w-16 text-center">Место</th>
+                                    <th class="py-3.5 px-4">Ученик</th>
+                                    <th class="py-3.5 px-4 hidden sm:table-cell">Команда / Ряд</th>
+                                    <th class="py-3.5 px-4 hidden md:table-cell">Прогресс до лидера</th>
+                                    <th class="py-3.5 px-4 text-right">Баллы</th>
+                                    <th id="quickAdminColHeader" class="hidden py-3.5 pl-4 pr-5 text-right">Быстрое управление</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboardBody" class="divide-y divide-slate-800/70 text-sm"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="emptyState" class="hidden py-12 px-4 text-center">
+                        <div class="w-12 h-12 rounded-full bg-slate-800 text-slate-500 flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="users" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-base font-semibold text-slate-200">Участники не найдены</h3>
+                        <p class="text-sm text-slate-400 mt-1">Попробуйте изменить параметры поиска или фильтрации.</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ВКЛАДКА 2: АДМИН-ПАНЕЛЬ -->
+            <div id="viewAdmin" class="hidden space-y-6 fade-in">
+                <div class="bg-slate-900/90 rounded-2xl border border-slate-800 p-5 sm:p-6 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-1.5">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                            Панель администратора • Алекс Рум
+                        </div>
+                        <h2 class="text-xl font-bold text-white">Управление учениками 5-ого Д класса</h2>
+                        <p class="text-sm text-slate-400 mt-0.5">Создавайте аккаунты, восстанавливайте забытые пароли и начисляйте баллы.</p>
+                    </div>
+                    <button onclick="openResetModal()" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        Сбросить к начальным данным
+                    </button>
+                </div>
+
+                <!-- Форма создания пользователя -->
+                <section class="bg-slate-900/90 rounded-2xl border border-slate-800 shadow-xl overflow-hidden">
+                    <div class="bg-slate-950 px-6 py-4 border-b border-slate-800 text-white flex items-center justify-between">
+                        <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                            <i data-lucide="user-plus" class="w-5 h-5 text-indigo-400"></i>
+                            Добавить нового ученика / пользователя
+                        </h3>
+                        <span class="text-xs text-slate-500 hidden sm:inline">Логин должен быть уникальным</span>
+                    </div>
+
+                    <form id="createUserForm" onsubmit="handleCreateUser(event)" class="p-6 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Имя и фамилия *</label>
+                                <input type="text" id="newName" required placeholder="Например: Иван Петров"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Логин для входа *</label>
+                                <input type="text" id="newUsername" required placeholder="Например: ivan_5d" pattern="[a-zA-Z0-9_.-]+" title="Латинские буквы, цифры, точка или подчеркивание"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 placeholder-slate-500 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Пароль для входа *</label>
+                                <div class="flex gap-1.5">
+                                    <input type="text" id="newPassword" required placeholder="Минимум 4 символа"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 placeholder-slate-500 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <button type="button" onclick="generatePasswordForInput('newPassword')" title="Сгенерировать случайный пароль"
+                                        class="shrink-0 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition flex items-center gap-1">
+                                        <i data-lucide="wand-2" class="w-4 h-4 text-indigo-400"></i>
+                                        <span class="hidden xl:inline">Генерировать</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Команда / Ряд</label>
+                                <input type="text" id="newGroup" value="5-Д класс" placeholder="Например: 1-й ряд"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Начальные баллы</label>
+                                <input type="number" id="newScore" value="0" step="1" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Роль в системе</label>
+                                <select id="newRole" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="user">Ученик (только просмотр)</option>
+                                    <option value="admin">Администратор (полный доступ)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800">
+                            <p class="text-xs text-slate-400">После создания можно в один клик скопировать логин и пароль для ученика.</p>
+                            <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/20 transition active:scale-95">
+                                <i data-lucide="user-check" class="w-4 h-4"></i>
+                                <span>Создать пользователя</span>
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Таблица всех учётных записей -->
+                <section class="bg-slate-900/90 rounded-2xl border border-slate-800 shadow-xl overflow-hidden">
+                    <div class="p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-950/50">
+                        <h3 class="font-bold text-white flex items-center gap-2">
+                            <i data-lucide="users" class="w-5 h-5 text-indigo-400"></i>
+                            Все учетные записи (<span id="adminUsersCount">0</span>)
+                        </h3>
+                        <span class="text-xs text-slate-400">Нажмите на глаз, чтобы увидеть пароль ученика, если он его забыл</span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-800 bg-slate-950/70 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                                    <th class="py-3.5 pl-5 pr-3">Пользователь</th>
+                                    <th class="py-3.5 px-4">Логин и Пароль</th>
+                                    <th class="py-3.5 px-4">Роль</th>
+                                    <th class="py-3.5 px-4 text-right">Баллы</th>
+                                    <th class="py-3.5 pl-4 pr-5 text-right">Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminUsersTableBody" class="divide-y divide-slate-800/70 text-sm"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+        </main>
+
+        <footer class="border-t border-slate-800/80 bg-slate-950/60 py-5 mt-12">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                <p>© 2026 Таблица 5-ого Д класса от Алекс Рум. Все права защищены.</p>
+                <p>Данные сохраняются локально в браузере.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- МОДАЛЬНЫЕ ОКНА                                                        -->
+    <!-- ===================================================================== -->
+    <!-- Забыл пароль -->
+    <div id="forgotPasswordModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-800 fade-in">
+            <div class="flex items-start justify-between mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+                    <i data-lucide="key-round" class="w-6 h-6"></i>
+                </div>
+                <button type="button" onclick="closeModal('forgotPasswordModal')" class="text-slate-500 hover:text-slate-300 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <h3 class="text-xl font-extrabold text-white">Забыли пароль?</h3>
+            <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
+                Проверьте свой логин по имени ниже или обратитесь к администратору <strong class="text-indigo-300">Алекс Рум</strong>, чтобы он посмотрел или обновил ваш пароль в админ-панели.
+            </p>
+
+            <div class="mt-4 bg-slate-950/90 rounded-2xl border border-slate-800 p-4 space-y-3">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Напомнить мой логин по имени:</label>
+                <input type="text" id="forgotLookupInput" oninput="lookupForgottenLogin()" placeholder="Начните вводить ваше имя..."
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <div id="forgotLookupResult" class="text-xs text-slate-400">
+                    Введите имя, чтобы увидеть свой логин для входа.
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end">
+                <button type="button" onclick="closeModal('forgotPasswordModal')" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition">
+                    Понятно, вернуться ко входу
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Созданный доступ -->
+    <div id="credentialsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-800 fade-in">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mb-4">
+                <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">Пользователь успешно создан!</h3>
+            <p class="text-sm text-slate-400 mt-1 mb-4">Передайте эти данные ученику 5-ого Д класса, чтобы он мог войти в таблицу:</p>
+
+            <div class="bg-slate-950 rounded-2xl border border-slate-800 p-4 space-y-2.5 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Ученик:</span>
+                    <span id="credDisplayName" class="font-bold text-white">Имя</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Роль:</span>
+                    <span id="credDisplayRole" class="font-semibold text-indigo-400">Ученик</span>
+                </div>
+                <div class="border-t border-slate-800 pt-2.5 flex justify-between items-center">
+                    <span class="text-slate-400">Логин:</span>
+                    <code id="credDisplayLogin" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono font-bold text-indigo-300">login</code>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-400">Пароль:</span>
+                    <code id="credDisplayPass" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono font-bold text-emerald-300">pass</code>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 mt-6">
+                <button type="button" onclick="copyCreatedCredentials()" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm transition">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>Скопировать доступ</span>
+                </button>
+                <button type="button" onclick="closeModal('credentialsModal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">
+                    Готово
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Редактирование пользователя -->
+    <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-800 fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="user-cog" class="w-5 h-5 text-indigo-400"></i>
+                    Редактировать профиль
+                </h3>
+                <button onclick="closeModal('editModal')" class="text-slate-500 hover:text-slate-300 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleEditSubmit(event)" class="space-y-4">
+                <input type="hidden" id="editUserId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Имя и фамилия *</label>
+                    <input type="text" id="editUserName" required
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Логин *</label>
+                        <input type="text" id="editUserLogin" required pattern="[a-zA-Z0-9_.-]+"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Пароль *</label>
+                        <input type="text" id="editUserPassword" required
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Команда / Ряд</label>
+                        <input type="text" id="editUserGroup"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Роль</label>
+                        <select id="editUserRole" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="user">Ученик</option>
+                            <option value="admin">Администратор</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Точное количество баллов</label>
+                    <input type="number" id="editUserScore" required step="1"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-amber-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                    <button type="button" onclick="closeModal('editModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800 transition">
+                        Отмена
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition">
+                        Сохранить
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Подтверждение удаления / сброса -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-800 fade-in">
+            <div class="w-11 h-11 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center mb-4">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 id="confirmTitle" class="text-lg font-bold text-white mb-2">Подтвердите действие</h3>
+            <p id="confirmMessage" class="text-sm text-slate-400 mb-6">Вы уверены?</p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('confirmModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800 transition">
+                    Отмена
+                </button>
+                <button type="button" id="confirmExecuteBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-sm transition">
+                    Подтвердить
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const USERS_STORAGE_KEY = 'leaderboard_5d_alexroom_users_v3';
+        const SESSION_STORAGE_KEY = 'leaderboard_5d_alexroom_session_v3';
+
+        const INITIAL_USERS = [
+            { id: 'u_admin', username: 'admin', password: 'admin123', role: 'admin', name: 'Алекс Рум', group: 'Организатор 5-Д', score: 1520 },
+            { id: 'u_maria', username: 'maria', password: '1234', role: 'user', name: 'Мария Волкова', group: '1-й ряд', score: 1450 },
+            { id: 'u_alex', username: 'alex', password: '1234', role: 'user', name: 'Алексей Соколов', group: '2-й ряд', score: 1380 },
+            { id: 'u_dmitry', username: 'dmitry', password: '1234', role: 'user', name: 'Дмитрий Морозов', group: '3-й ряд', score: 1210 },
+            { id: 'u_anna', username: 'anna', password: '1234', role: 'user', name: 'Анна Кузнецова', group: '1-й ряд', score: 980 },
+            { id: 'u_maxim', username: 'maxim', password: '1234', role: 'user', name: 'Максим Лебедев', group: '2-й ряд', score: 860 }
+        ];
+
+        let users = [];
+        let currentUserId = null;
+        let activeTab = 'leaderboard';
+        let authSubView = 'welcome';
+        let lastUpdatedUserId = null;
+        let revealedPasswords = new Set();
+        let lastCreatedCredsText = '';
+
+        window.onload = function () {
+            loadUsers();
+            restoreSession();
+            renderRoot();
+            lucide.createIcons();
+        };
+
+        function loadUsers() {
+            try {
+                const raw = localStorage.getItem(USERS_STORAGE_KEY);
+                if (raw) {
+                    users = JSON.parse(raw);
+                } else {
+                    users = JSON.parse(JSON.stringify(INITIAL_USERS));
+                    saveUsers();
+                }
+            } catch (e) {
+                console.error('Ошибка загрузки данных:', e);
+                users = JSON.parse(JSON.stringify(INITIAL_USERS));
+            }
+        }
+
+        function saveUsers() {
+            try {
+                localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+            } catch (e) {
+                showToast('Ошибка сохранения данных в браузере', 'error');
+            }
+        }
+
+        function restoreSession() {
+            const savedId = localStorage.getItem(SESSION_STORAGE_KEY);
+            if (savedId && users.some(u => u.id === savedId)) {
+                currentUserId = savedId;
+            } else {
+                currentUserId = null;
+                localStorage.removeItem(SESSION_STORAGE_KEY);
+            }
+        }
+
+        function getCurrentUser() {
+            return users.find(u => u.id === currentUserId) || null;
+        }
+
+        function showAuthView(view) {
+            authSubView = view;
+            const welcomeScreen = document.getElementById('welcomeScreen');
+            const loginScreen = document.getElementById('loginScreen');
+            const registerScreen = document.getElementById('registerScreen');
+
+            welcomeScreen.classList.add('hidden');
+            loginScreen.classList.add('hidden');
+            registerScreen.classList.add('hidden');
+
+            document.getElementById('loginErrorBox').classList.add('hidden');
+            document.getElementById('regErrorBox').classList.add('hidden');
+
+            if (view === 'login') {
+                loginScreen.classList.remove('hidden');
+            } else if (view === 'register') {
+                registerScreen.classList.remove('hidden');
+            } else {
+                welcomeScreen.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function renderRoot() {
+            const currentUser = getCurrentUser();
+            const authContainer = document.getElementById('authContainer');
+            const appShell = document.getElementById('appShell');
+
+            if (!currentUser) {
+                authContainer.classList.remove('hidden');
+                appShell.classList.add('hidden');
+                showAuthView(authSubView);
+            } else {
+                authContainer.classList.add('hidden');
+                appShell.classList.remove('hidden');
+                setupHeaderAndPermissions(currentUser);
+                renderApp();
+            }
+            lucide.createIcons();
+        }
+
+        function handleLoginSubmit(event) {
+            event.preventDefault();
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            attemptLogin(username, password);
+        }
+
+        function attemptLogin(username, password) {
+            const errorBox = document.getElementById('loginErrorBox');
+            const found = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+
+            if (!found) {
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            errorBox.classList.add('hidden');
+            currentUserId = found.id;
+            localStorage.setItem(SESSION_STORAGE_KEY, found.id);
+            activeTab = 'leaderboard';
+
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+
+            renderRoot();
+            showToast(`Добро пожаловать, ${found.name}!`, 'success');
+        }
+
+        function handleRegisterSubmit(event) {
+            event.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const username = document.getElementById('regUsername').value.trim();
+            const group = document.getElementById('regGroup').value.trim() || '5-Д класс';
+            const password = document.getElementById('regPassword').value.trim();
+            const regErrorBox = document.getElementById('regErrorBox');
+            const regErrorText = document.getElementById('regErrorText');
+
+            if (!name || !username || !password) return;
+
+            if (password.length < 4) {
+                regErrorText.textContent = 'Пароль должен содержать минимум 4 символа';
+                regErrorBox.classList.remove('hidden');
+                return;
+            }
+
+            const duplicate = users.some(u => u.username.toLowerCase() === username.toLowerCase());
+            if (duplicate) {
+                regErrorText.textContent = `Логин «${username}» уже занят. Выберите другой!`;
+                regErrorBox.classList.remove('hidden');
+                return;
+            }
+
+            regErrorBox.classList.add('hidden');
+
+            const newUser = {
+                id: 'u_' + Date.now(),
+                name,
+                username,
+                password,
+                group,
+                score: 0,
+                role: 'user'
+            };
+
+            users.push(newUser);
+            saveUsers();
+
+            currentUserId = newUser.id;
+            localStorage.setItem(SESSION_STORAGE_KEY, newUser.id);
+            activeTab = 'leaderboard';
+
+            document.getElementById('regName').value = '';
+            document.getElementById('regUsername').value = '';
+            document.getElementById('regPassword').value = '';
+
+            renderRoot();
+            showToast(`Аккаунт создан! Добро пожаловать в 5-Д класс, ${newUser.name}!`, 'success');
+        }
+
+        function openForgotPasswordModal() {
+            document.getElementById('forgotLookupInput').value = '';
+            document.getElementById('forgotLookupResult').innerHTML = 'Введите имя, чтобы увидеть свой логин для входа.';
+            openModal('forgotPasswordModal');
+        }
+
+        function lookupForgottenLogin() {
+            const query = document.getElementById('forgotLookupInput').value.trim().toLowerCase();
+            const resultEl = document.getElementById('forgotLookupResult');
+
+            if (!query) {
+                resultEl.innerHTML = 'Введите имя, чтобы увидеть свой логин для входа.';
+                return;
+            }
+
+            const matches = users.filter(u => u.name.toLowerCase().includes(query)).slice(0, 3);
+            if (matches.length === 0) {
+                resultEl.innerHTML = '<span class="text-slate-500">Ученик с таким именем не найден.</span>';
+                return;
+            }
+
+            resultEl.innerHTML = matches.map(u => `
+                <div class="flex items-center justify-between py-1.5 border-b border-slate-800/80 last:border-0">
+                    <span class="text-slate-200 font-medium">${escapeHtml(u.name)}</span>
+                    <span class="text-slate-400">Логин: <code class="font-mono font-bold text-indigo-300 bg-slate-900 px-1.5 py-0.5 rounded">${escapeHtml(u.username)}</code></span>
+                </div>
+            `).join('');
+        }
+
+        function togglePasswordField(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        function logoutUser() {
+            currentUserId = null;
+            localStorage.removeItem(SESSION_STORAGE_KEY);
+            revealedPasswords.clear();
+            authSubView = 'welcome';
+            renderRoot();
+            showToast('Вы вышли из аккаунта', 'info');
+        }
+
+        function setupHeaderAndPermissions(user) {
+            const isAdmin = user.role === 'admin';
+            const { initials, colorClass } = getAvatarData(user.name);
+
+            const avatarEl = document.getElementById('headerUserAvatar');
+            avatarEl.className = `w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold border ${colorClass}`;
+            avatarEl.textContent = initials;
+
+            document.getElementById('headerUserName').textContent = user.name;
+
+            const roleBadge = document.getElementById('headerUserRoleBadge');
+            if (isAdmin) {
+                roleBadge.className = 'mt-0.5 inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400';
+                roleBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Администратор';
+            } else {
+                roleBadge.className = 'mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-400';
+                roleBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span> Ученик 5-Д';
+            }
+
+            const adminNavTabs = document.getElementById('adminNavTabs');
+            const quickAdminColHeader = document.getElementById('quickAdminColHeader');
+
+            if (isAdmin) {
+                adminNavTabs.classList.remove('hidden');
+                adminNavTabs.classList.add('flex');
+                quickAdminColHeader.classList.remove('hidden');
+            } else {
+                adminNavTabs.classList.add('hidden');
+                adminNavTabs.classList.remove('flex');
+                quickAdminColHeader.classList.add('hidden');
+                activeTab = 'leaderboard';
+            }
+
+            updateTabVisibility();
+        }
+
+        function switchTab(tabName) {
+            const currentUser = getCurrentUser();
+            if (tabName === 'admin' && (!currentUser || currentUser.role !== 'admin')) {
+                return;
+            }
+            activeTab = tabName;
+            updateTabVisibility();
+            renderApp();
+        }
+
+        function updateTabVisibility() {
+            const viewLeaderboard = document.getElementById('viewLeaderboard');
+            const viewAdmin = document.getElementById('viewAdmin');
+            const btnLeaderboard = document.getElementById('tabBtnLeaderboard');
+            const btnAdmin = document.getElementById('tabBtnAdmin');
+
+            if (activeTab === 'admin') {
+                viewLeaderboard.classList.add('hidden');
+                viewAdmin.classList.remove('hidden');
+
+                btnAdmin.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800 text-white shadow-sm flex items-center gap-1.5';
+                btnLeaderboard.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white flex items-center gap-1.5';
+            } else {
+                viewAdmin.classList.add('hidden');
+                viewLeaderboard.classList.remove('hidden');
+
+                btnLeaderboard.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800 text-white shadow-sm flex items-center gap-1.5';
+                btnAdmin.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white flex items-center gap-1.5';
+            }
+        }
+
+        function renderApp() {
+            const currentUser = getCurrentUser();
+            if (!currentUser) return;
+
+            const isAdmin = currentUser.role === 'admin';
+
+            const rankedUsers = [...users].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'ru'));
+            const rankMap = new Map();
+            rankedUsers.forEach((u, index) => rankMap.set(u.id, index + 1));
+            const maxScore = rankedUsers.length > 0 ? Math.max(rankedUsers[0].score, 1) : 1;
+
+            const myRank = rankMap.get(currentUser.id) || '—';
+            const { initials } = getAvatarData(currentUser.name);
+            document.getElementById('myBannerAvatar').textContent = initials;
+            document.getElementById('myBannerName').textContent = currentUser.name;
+            document.getElementById('myBannerGroup').textContent = `${currentUser.group} • Логин: ${currentUser.username}`;
+            document.getElementById('myBannerRank').textContent = `#${myRank}`;
+            document.getElementById('myBannerTotalUsers').textContent = `из ${users.length}`;
+            document.getElementById('myBannerScore').textContent = Number(currentUser.score).toLocaleString('ru-RU');
+
+            document.getElementById('totalUsersCount').textContent = users.length;
+            const totalPoints = users.reduce((sum, u) => sum + Number(u.score), 0);
+            document.getElementById('totalPointsCount').textContent = totalPoints.toLocaleString('ru-RU');
+            updateGroupFilterOptions();
+
+            renderPodium(rankedUsers.slice(0, 3), currentUser.id);
+
+            const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+            const selectedGroup = document.getElementById('groupFilter').value;
+            const sortOrder = document.getElementById('sortOrder').value;
+
+            let filteredUsers = rankedUsers.filter(u => {
+                const matchesSearch = u.name.toLowerCase().includes(searchQuery) ||
+                    u.group.toLowerCase().includes(searchQuery) ||
+                    u.username.toLowerCase().includes(searchQuery);
+                const matchesGroup = selectedGroup === 'ALL' || u.group === selectedGroup;
+                return matchesSearch && matchesGroup;
+            });
+
+            if (sortOrder === 'score_asc') {
+                filteredUsers.sort((a, b) => a.score - b.score);
+            } else if (sortOrder === 'name_asc') {
+                filteredUsers.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+            }
+
+            renderLeaderboardTable(filteredUsers, rankMap, maxScore, currentUser);
+
+            if (isAdmin) {
+                renderAdminUsersTable(rankedUsers, currentUser.id);
+            }
+
+            lucide.createIcons();
+            lastUpdatedUserId = null;
+        }
+
+        function updateGroupFilterOptions() {
+            const select = document.getElementById('groupFilter');
+            const currentVal = select.value;
+            const groups = [...new Set(users.map(u => u.group).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ru'));
+
+            select.innerHTML = '<option value="ALL">Все команды</option>';
+            groups.forEach(g => {
+                const opt = document.createElement('option');
+                opt.value = g;
+                opt.textContent = g;
+                select.appendChild(opt);
+            });
+
+            if (groups.includes(currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        function renderPodium(topThree, myId) {
+            const container = document.getElementById('podiumContainer');
+            const section = document.getElementById('podiumSection');
+
+            if (topThree.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+            section.classList.remove('hidden');
+
+            const displayOrder = [];
+            if (topThree[1]) displayOrder.push({ user: topThree[1], rank: 2 });
+            if (topThree[0]) displayOrder.push({ user: topThree[0], rank: 1 });
+            if (topThree[2]) displayOrder.push({ user: topThree[2], rank: 3 });
+
+            container.innerHTML = displayOrder.map(({ user, rank }) => {
+                const { initials, colorClass } = getAvatarData(user.name);
+                const isMe = user.id === myId;
+
+                const styles = {
+                    1: {
+                        card: 'order-1 md:order-2 bg-gradient-to-b from-amber-500/15 via-slate-900/95 to-slate-900 border-amber-400/50 shadow-xl shadow-amber-500/10 md:py-7',
+                        badge: 'bg-amber-400 text-slate-950 ring-4 ring-amber-400/20',
+                        medal: '1 место • Золото',
+                        scoreColor: 'text-amber-300'
+                    },
+                    2: {
+                        card: 'order-2 md:order-1 bg-gradient-to-b from-slate-400/15 via-slate-900/95 to-slate-900 border-slate-500/40 shadow-lg',
+                        badge: 'bg-slate-300 text-slate-950 ring-4 ring-slate-400/20',
+                        medal: '2 место • Серебро',
+                        scoreColor: 'text-slate-200'
+                    },
+                    3: {
+                        card: 'order-3 md:order-3 bg-gradient-to-b from-orange-500/15 via-slate-900/95 to-slate-900 border-orange-400/40 shadow-lg',
+                        badge: 'bg-orange-400 text-slate-950 ring-4 ring-orange-400/20',
+                        medal: '3 место • Бронза',
+                        scoreColor: 'text-orange-300'
+                    }
+                }[rank];
+
+                const meRing = isMe ? 'ring-2 ring-indigo-500 ring-offset-2 ring-offset-slate-950' : '';
+
+                return `
+                    <div class="relative rounded-2xl border p-5 flex flex-col items-center text-center transition-all hover:-translate-y-0.5 ${styles.card} ${meRing}">
+                        ${isMe ? '<span class="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-indigo-600 text-white shadow-sm">Вы</span>' : ''}
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold mb-3 ${styles.badge}">
+                            ${rank === 1 ? '<i data-lucide="crown" class="w-3.5 h-3.5"></i>' : ''}
+                            ${styles.medal}
+                        </span>
+                        <div class="w-14 h-14 rounded-2xl border flex items-center justify-center text-lg font-extrabold mb-2.5 shadow-sm ${colorClass}">
+                            ${initials}
+                        </div>
+                        <h3 class="font-bold text-white text-base line-clamp-1">${escapeHtml(user.name)}</h3>
+                        <p class="text-xs text-slate-400 mt-0.5 mb-3">${escapeHtml(user.group)}</p>
+                        <div class="mt-auto pt-2.5 border-t border-slate-800/80 w-full">
+                            <span class="text-2xl font-extrabold tracking-tight ${styles.scoreColor}">${Number(user.score).toLocaleString('ru-RU')}</span>
+                            <span class="text-xs font-medium text-slate-500 ml-1">баллов</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderLeaderboardTable(list, rankMap, maxScore, currentUser) {
+            const tbody = document.getElementById('leaderboardBody');
+            const emptyState = document.getElementById('emptyState');
+            const isAdmin = currentUser.role === 'admin';
+
+            if (list.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            tbody.innerHTML = list.map(user => {
+                const rank = rankMap.get(user.id);
+                const { initials, colorClass } = getAvatarData(user.name);
+                const isMe = user.id === currentUser.id;
+                const isJustUpdated = user.id === lastUpdatedUserId;
+                const progressPct = Math.max(4, Math.min(100, Math.round((Math.max(0, user.score) / maxScore) * 100)));
+
+                let rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg font-bold text-slate-400 bg-slate-800/90 text-xs">${rank}</span>`;
+                if (rank === 1) rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg font-extrabold text-slate-950 bg-amber-400 shadow-sm text-xs">1</span>`;
+                else if (rank === 2) rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg font-extrabold text-slate-950 bg-slate-300 shadow-sm text-xs">2</span>`;
+                else if (rank === 3) rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg font-extrabold text-slate-950 bg-orange-400 shadow-sm text-xs">3</span>`;
+
+                const rowHighlight = isMe
+                    ? 'bg-indigo-500/15 hover:bg-indigo-500/20 border-l-4 border-l-indigo-500'
+                    : 'hover:bg-slate-800/50';
+
+                const quickControls = isAdmin ? `
+                    <td class="py-3.5 pl-4 pr-5 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center justify-end gap-1.5">
+                            <div class="inline-flex rounded-lg border border-rose-500/30 bg-rose-500/10 overflow-hidden">
+                                <button onclick="changeScore('${user.id}', -5)" title="-5 баллов" class="px-2 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 transition">-5</button>
+                                <button onclick="changeScore('${user.id}', -1)" title="-1 балл" class="px-2 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 border-l border-rose-500/30 transition">-1</button>
+                            </div>
+                            <div class="inline-flex rounded-lg border border-emerald-500/30 bg-emerald-500/10 overflow-hidden">
+                                <button onclick="changeScore('${user.id}', 1)" title="+1 балл" class="px-2 py-1 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 transition">+1</button>
+                                <button onclick="changeScore('${user.id}', 5)" title="+5 баллов" class="px-2 py-1 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 border-l border-emerald-500/30 transition">+5</button>
+                                <button onclick="changeScore('${user.id}', 10)" title="+10 баллов" class="px-2 py-1 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 border-l border-emerald-500/30 transition">+10</button>
+                            </div>
+                        </div>
+                    </td>
+                ` : '';
+
+                return `
+                    <tr class="row-transition ${rowHighlight}">
+                        <td class="py-3.5 pl-5 pr-3 text-center">
+                            ${rankBadge}
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl border shrink-0 flex items-center justify-center text-xs font-bold ${colorClass}">
+                                    ${initials}
+                                </div>
+                                <div>
+                                    <div class="font-semibold text-slate-100 flex items-center gap-2 flex-wrap">
+                                        <span>${escapeHtml(user.name)}</span>
+                                        ${isMe ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-indigo-600 text-white">Вы</span>' : ''}
+                                        ${user.role === 'admin' ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Админ</span>' : ''}
+                                    </div>
+                                    <div class="text-xs text-slate-400 sm:hidden mt-0.5">${escapeHtml(user.group)}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4 hidden sm:table-cell">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700/70">
+                                ${escapeHtml(user.group)}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 hidden md:table-cell w-44">
+                            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                                <div class="h-full rounded-full transition-all duration-500 ${isMe ? 'bg-indigo-500' : 'bg-slate-500'}" style="width: ${progressPct}%"></div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                            <span class="inline-block font-extrabold text-base text-white ${isJustUpdated ? 'score-pop' : ''}">
+                                ${Number(user.score).toLocaleString('ru-RU')}
+                            </span>
+                            <span class="text-xs text-slate-500 ml-1">б.</span>
+                        </td>
+                        ${quickControls}
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderAdminUsersTable(list, myId) {
+            const tbody = document.getElementById('adminUsersTableBody');
+            document.getElementById('adminUsersCount').textContent = list.length;
+
+            tbody.innerHTML = list.map(user => {
+                const { initials, colorClass } = getAvatarData(user.name);
+                const isMe = user.id === myId;
+                const isPassVisible = revealedPasswords.has(user.id);
+                const isAdminRole = user.role === 'admin';
+
+                return `
+                    <tr class="hover:bg-slate-800/50 transition">
+                        <td class="py-3.5 pl-5 pr-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl border shrink-0 flex items-center justify-center text-xs font-bold ${colorClass}">
+                                    ${initials}
+                                </div>
+                                <div>
+                                    <div class="font-semibold text-slate-100 flex items-center gap-1.5">
+                                        <span>${escapeHtml(user.name)}</span>
+                                        ${isMe ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-300">Вы</span>' : ''}
+                                    </div>
+                                    <div class="text-xs text-slate-400">${escapeHtml(user.group)}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="flex flex-col gap-1">
+                                <div class="text-xs text-slate-400">
+                                    Логин: <code class="font-mono font-bold text-indigo-300 bg-slate-950 border border-slate-800 px-1.5 py-0.5 rounded">${escapeHtml(user.username)}</code>
+                                </div>
+                                <div class="flex items-center gap-1.5 text-xs text-slate-400">
+                                    <span>Пароль:</span>
+                                    <code class="font-mono font-semibold text-slate-200 bg-slate-950 border border-slate-800 px-1.5 py-0.5 rounded">
+                                        ${isPassVisible ? escapeHtml(user.password) : '••••••••'}
+                                    </code>
+                                    <button type="button" onclick="toggleRevealPassword('${user.id}')" title="${isPassVisible ? 'Скрыть пароль' : 'Показать пароль'}" class="text-slate-500 hover:text-indigo-400 p-0.5">
+                                        <i data-lucide="${isPassVisible ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button type="button" onclick="copyUserCredentials('${user.id}')" title="Скопировать логин и пароль" class="text-slate-500 hover:text-emerald-400 p-0.5">
+                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold ${isAdminRole ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-300 border border-slate-700'}">
+                                ${isAdminRole ? 'Администратор' : 'Ученик'}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-bold text-amber-300 whitespace-nowrap">
+                            ${Number(user.score).toLocaleString('ru-RU')} б.
+                        </td>
+                        <td class="py-3.5 pl-4 pr-5 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center justify-end gap-1.5">
+                                <button onclick="changeScore('${user.id}', 5)" title="+5 баллов" class="px-2 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 border border-emerald-500/30 transition">+5</button>
+                                <button onclick="changeScore('${user.id}', -5)" title="-5 баллов" class="px-2 py-1 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 border border-rose-500/30 transition">-5</button>
+                                <button onclick="openEditModal('${user.id}')" title="Редактировать пользователя" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-400 hover:bg-indigo-500/15 transition">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="confirmDeleteUser('${user.id}')" title="Удалить пользователя" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function handleCreateUser(event) {
+            event.preventDefault();
+            const currentUser = getCurrentUser();
+            if (!currentUser || currentUser.role !== 'admin') return;
+
+            const name = document.getElementById('newName').value.trim();
+            const username = document.getElementById('newUsername').value.trim();
+            const password = document.getElementById('newPassword').value.trim();
+            const group = document.getElementById('newGroup').value.trim() || '5-Д класс';
+            const score = parseInt(document.getElementById('newScore').value, 10) || 0;
+            const role = document.getElementById('newRole').value;
+
+            if (!name || !username || !password) return;
+
+            const duplicate = users.some(u => u.username.toLowerCase() === username.toLowerCase());
+            if (duplicate) {
+                showToast(`Логин «${username}» уже занят! Выберите другой.`, 'error');
+                document.getElementById('newUsername').focus();
+                return;
+            }
+
+            const newUser = {
+                id: 'u_' + Date.now(),
+                name,
+                username,
+                password,
+                group,
+                score,
+                role
+            };
+
+            users.push(newUser);
+            lastUpdatedUserId = newUser.id;
+            saveUsers();
+
+            document.getElementById('createUserForm').reset();
+            document.getElementById('newGroup').value = '5-Д класс';
+            document.getElementById('newScore').value = '0';
+
+            renderApp();
+
+            document.getElementById('credDisplayName').textContent = newUser.name;
+            document.getElementById('credDisplayRole').textContent = newUser.role === 'admin' ? 'Администратор' : 'Ученик 5-Д (только просмотр)';
+            document.getElementById('credDisplayLogin').textContent = newUser.username;
+            document.getElementById('credDisplayPass').textContent = newUser.password;
+            lastCreatedCredsText = `Доступ к таблице 5-ого Д класса от Алекс Рум:
+Ученик: ${newUser.name}
+Логин: ${newUser.username}
+Пароль: ${newUser.password}`;
+
+            openModal('credentialsModal');
+            showToast(`Пользователь «${newUser.name}» создан!`, 'success');
+        }
+
+        function generatePasswordForInput(inputId) {
+            const chars = 'abcdefghijkmnpqrstuvwxyz23456789';
+            let pass = '';
+            for (let i = 0; i < 6; i++) {
+                pass += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            const input = document.getElementById(inputId);
+            input.value = pass;
+            input.focus();
+        }
+
+        function copyCreatedCredentials() {
+            copyTextToClipboard(lastCreatedCredsText, 'Логин и пароль скопированы в буфер обмена!');
+        }
+
+        function copyUserCredentials(userId) {
+            const u = users.find(item => item.id === userId);
+            if (!u) return;
+            const text = `Доступ к таблице 5-ого Д класса (${u.name}):
+Логин: ${u.username}
+Пароль: ${u.password}`;
+            copyTextToClipboard(text, `Данные для входа (${u.name}) скопированы!`);
+        }
+
+        function copyTextToClipboard(text, successMessage) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMessage, 'success');
+            } catch (err) {
+                showToast('Не удалось скопировать текст', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function toggleRevealPassword(userId) {
+            if (revealedPasswords.has(userId)) {
+                revealedPasswords.delete(userId);
+            } else {
+                revealedPasswords.add(userId);
+            }
+            renderApp();
+        }
+
+        function changeScore(userId, delta) {
+            const currentUser = getCurrentUser();
+            if (!currentUser || currentUser.role !== 'admin') return;
+
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+
+            user.score = Number(user.score) + delta;
+            lastUpdatedUserId = userId;
+            saveUsers();
+            renderApp();
+
+            const sign = delta > 0 ? `+${delta}` : `${delta}`;
+            showToast(`${user.name}: ${sign} баллов (всего ${user.score})`, delta > 0 ? 'success' : 'info');
+        }
+
+        function openEditModal(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+
+            document.getElementById('editUserId').value = user.id;
+            document.getElementById('editUserName').value = user.name;
+            document.getElementById('editUserLogin').value = user.username;
+            document.getElementById('editUserPassword').value = user.password;
+            document.getElementById('editUserGroup').value = user.group;
+            document.getElementById('editUserRole').value = user.role;
+            document.getElementById('editUserScore').value = user.score;
+
+            openModal('editModal');
+        }
+
+        function handleEditSubmit(event) {
+            event.preventDefault();
+            const id = document.getElementById('editUserId').value;
+            const name = document.getElementById('editUserName').value.trim();
+            const username = document.getElementById('editUserLogin').value.trim();
+            const password = document.getElementById('editUserPassword').value.trim();
+            const group = document.getElementById('editUserGroup').value.trim() || '5-Д класс';
+            const role = document.getElementById('editUserRole').value;
+            const score = parseInt(document.getElementById('editUserScore').value, 10) || 0;
+
+            const user = users.find(u => u.id === id);
+            if (!user || !name || !username || !password) return;
+
+            const duplicate = users.some(u => u.id !== id && u.username.toLowerCase() === username.toLowerCase());
+            if (duplicate) {
+                showToast(`Логин «${username}» уже используется другим пользователем`, 'error');
+                return;
+            }
+
+            if (user.role === 'admin' && role !== 'admin') {
+                const adminCount = users.filter(u => u.role === 'admin').length;
+                if (adminCount <= 1) {
+                    showToast('Нельзя понизить роль единственного администратора!', 'error');
+                    return;
+                }
+            }
+
+            user.name = name;
+            user.username = username;
+            user.password = password;
+            user.group = group;
+            user.role = role;
+            user.score = score;
+            lastUpdatedUserId = id;
+
+            saveUsers();
+            closeModal('editModal');
+            renderRoot();
+            showToast(`Профиль «${name}» обновлен`, 'success');
+        }
+
+        function confirmDeleteUser(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+
+            if (user.id === currentUserId) {
+                showToast('Вы не можете удалить свою собственную учетную запись!', 'error');
+                return;
+            }
+
+            if (user.role === 'admin') {
+                const adminCount = users.filter(u => u.role === 'admin').length;
+                if (adminCount <= 1) {
+                    showToast('Нельзя удалить последнего администратора!', 'error');
+                    return;
+                }
+            }
+
+            document.getElementById('confirmTitle').textContent = 'Удалить пользователя?';
+            document.getElementById('confirmMessage').textContent = `Учетная запись «${user.name}» (${user.username}) и его баллы будут удалены безвозвратно.`;
+
+            document.getElementById('confirmExecuteBtn').onclick = function () {
+                users = users.filter(u => u.id !== userId);
+                saveUsers();
+                closeModal('confirmModal');
+                renderApp();
+                showToast(`Пользователь «${user.name}» удалён`, 'info');
+            };
+
+            openModal('confirmModal');
+        }
+
+        function openResetModal() {
+            document.getElementById('confirmTitle').textContent = 'Сбросить все данные?';
+            document.getElementById('confirmMessage').textContent = 'Все созданные ученики и изменения баллов будут удалены, а таблица 5-ого Д класса вернётся к начальным данным.';
+
+            document.getElementById('confirmExecuteBtn').onclick = function () {
+                users = JSON.parse(JSON.stringify(INITIAL_USERS));
+                saveUsers();
+                if (!users.some(u => u.id === currentUserId)) {
+                    currentUserId = users[0].id;
+                    localStorage.setItem(SESSION_STORAGE_KEY, currentUserId);
+                }
+                closeModal('confirmModal');
+                renderRoot();
+                showToast('Данные сброшены к начальному состоянию', 'info');
+            };
+
+            openModal('confirmModal');
+        }
+
+        function getAvatarData(name) {
+            const parts = name.trim().split(/\s+/);
+            const initials = parts.length >= 2
+                ? (parts[0][0] + parts[1][0]).toUpperCase()
+                : name.slice(0, 2).toUpperCase();
+
+            const palettes = [
+                'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
+                'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+                'bg-amber-500/20 text-amber-300 border-amber-500/30',
+                'bg-rose-500/20 text-rose-300 border-rose-500/30',
+                'bg-sky-500/20 text-sky-300 border-sky-500/30',
+                'bg-violet-500/20 text-violet-300 border-violet-500/30'
+            ];
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) {
+                hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            const colorClass = palettes[Math.abs(hash) % palettes.length];
+            return { initials, colorClass };
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                ['forgotPasswordModal', 'credentialsModal', 'editModal', 'confirmModal'].forEach(closeModal);
+            }
+        });
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            const styles = {
+                success: 'bg-slate-900 text-emerald-300 border-emerald-500/40',
+                error: 'bg-slate-900 text-rose-300 border-rose-500/40',
+                info: 'bg-slate-900 text-indigo-300 border-indigo-500/40'
+            }[type] || 'bg-slate-900 text-white border-slate-700';
+
+            const iconName = {
+                success: 'check-circle-2',
+                error: 'alert-circle',
+                info: 'info'
+            }[type] || 'check-circle-2';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-2xl text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${styles}`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i>
+                <span class="text-slate-100">${escapeHtml(message)}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = String(str);
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
